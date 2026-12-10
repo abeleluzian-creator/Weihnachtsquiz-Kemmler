@@ -55,7 +55,7 @@ function gong() { if (!ac) return; try { const t = ac.currentTime; [523.25, 659.
 // ---------- Start ----------
 async function boot() {
   try { be = await getBackend(); } catch (e) { $('boot').textContent = 'Keine Verbindung zur Datenbank: ' + (e.code || e.message) + '. Ist „Anonyme Anmeldung“ in Firebase eingeschaltet?'; return; }
-  if (be.mode !== 'firebase') { const d = document.createElement('div'); d.className = 'demo'; d.textContent = be.mode === 'demo' ? 'Demo-Modus: nur in diesem Browser' : 'Test mit Emulator'; document.body.append(d); }
+  if (be.mode === 'demo' || be.mode === 'emulator') { const d = document.createElement('div'); d.className = 'demo'; d.textContent = be.mode === 'demo' ? 'Demo-Modus: nur in diesem Browser' : 'Test mit Emulator'; document.body.append(d); }
   LS = 'kq-host-game-' + be.mode;
   const saved = localStorage.getItem(LS);
   if (saved) {

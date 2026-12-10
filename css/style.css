@@ -26,3 +26,4 @@ button:disabled{cursor:default}
 @keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
 .demo{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:20;background:var(--gold);color:var(--dark);font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px;white-space:nowrap}
 input.field{font:18px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;width:100%}
+html.offline body::before{content:"Verbindung wird wiederhergestellt …";position:fixed;top:0;left:0;right:0;z-index:40;background:var(--red);color:#fff;font-weight:800;text-align:center;padding:6px 10px;font-size:14px}

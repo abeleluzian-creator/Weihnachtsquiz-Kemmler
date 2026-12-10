@@ -24,7 +24,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 async function boot() {
   try { be = await getBackend(); }
   catch (e) { msg('Keine Verbindung', 'Bitte WLAN oder mobile Daten prüfen und die Seite neu laden.'); console.error(e); return; }
-  if (be.mode !== 'firebase') { const d = document.createElement('div'); d.className = 'demo'; d.textContent = be.mode === 'demo' ? 'Demo-Modus' : 'Emulator'; document.body.append(d); }
+  if (be.mode === 'demo' || be.mode === 'emulator') { const d = document.createElement('div'); d.className = 'demo'; d.textContent = be.mode === 'demo' ? 'Demo-Modus' : 'Emulator'; document.body.append(d); }
   if (!gid) return askCode();
   start();
 }

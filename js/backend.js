@@ -6,7 +6,80 @@ const params = new URLSearchParams(location.search);
 export async function getBackend() {
   if (params.has('emu')) return firebaseBackend({ apiKey: 'demo-key', projectId: 'demo-kemmler', authDomain: 'demo-kemmler.firebaseapp.com' }, true);
   if (firebaseConfig && !params.has('demo')) return firebaseBackend(firebaseConfig, false);
+  if (!params.has('demo') && await hasServer()) return serverBackend();
   return demoBackend();
+}
+
+// Läuft die Seite auf unserem eigenen Server (z. B. Render)? Dann gibt es /api/config.
+async function hasServer() {
+  if (!/^https?:$/.test(location.protocol)) return false;
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(new URL('api/config', location.href), { signal: ctl.signal, cache: 'no-store' });
+    clearTimeout(t);
+    return r.ok && (await r.json()).server === true;
+  } catch (e) { return false; }
+}
+
+// Eigener Server: eine WebSocket-Verbindung, verbindet sich bei Abbruch automatisch neu.
+async function serverBackend() {
+  let key = localStorage.getItem('kq-key');
+  if (!key) { key = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('kq-key', key); }
+  const url = new URL('ws', location.href); url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  let ws = null, uid = null, nextId = 1, nextSub = 1, retry = 0, okReady;
+  let isReady = false, ready = new Promise(r => { okReady = r; });
+  const calls = new Map(), subs = new Map();
+  const status = on => { document.documentElement.classList.toggle('offline', !on); };
+  function connect() {
+    {
+      const resolve = () => okReady();
+      ws = new WebSocket(url);
+      ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', key }));
+      ws.onmessage = ev => {
+        const m = JSON.parse(ev.data);
+        if (m.t === 'hello') {
+          uid = m.uid; retry = 0; status(true); isReady = true; resolve();
+          for (const [sid, s] of subs) ws.send(JSON.stringify({ t: 'req', id: nextId++, op: 'sub', args: [sid, s.kind, s.gid, s.q] }));
+        } else if (m.t === 'res') {
+          const c = calls.get(m.id); if (!c) return; calls.delete(m.id);
+          if (m.ok) c.res(m.res); else { const e = new Error(m.msg || m.code); e.code = m.code; c.rej(e); }
+        } else if (m.t === 'ev') { const s = subs.get(m.sid); if (s) s.cb(m.data); }
+      };
+      ws.onclose = () => {
+        if (isReady) { isReady = false; ready = new Promise(r => { okReady = r; }); }
+        status(false);
+        for (const [, c] of calls) { const e = new Error('Verbindung unterbrochen'); e.code = 'unavailable'; c.rej(e); }
+        calls.clear();
+        retry = Math.min(retry + 1, 6);
+        setTimeout(connect, 300 * retry * retry);
+      };
+    }
+    return ready;
+  }
+  await Promise.race([connect(), new Promise((_, rej) => setTimeout(() => rej(new Error('Server nicht erreichbar')), 60000))]);
+  const call = async (op, ...args) => {
+    while (!ws || ws.readyState !== 1) await ready.then(() => new Promise(r => setTimeout(r, 0)));
+    return new Promise((res, rej) => { const id = nextId++; calls.set(id, { res, rej }); ws.send(JSON.stringify({ t: 'req', id, op, args })); });
+  };
+  const sub = (kind, gid, q, cb, err) => {
+    const sid = 's' + nextSub++; subs.set(sid, { kind, gid, q, cb });
+    call('sub', sid, kind, gid, q).catch(e => { if (e.code !== 'unavailable' && err) err(e); });
+    return () => { subs.delete(sid); if (ws && ws.readyState === 1) call('unsub', sid).catch(() => {}); };
+  };
+  return {
+    mode: 'server', get uid() { return uid; },
+    ts: () => ({ __ts: 1 }),
+    createGame: (gid, d) => call('createGame', gid, d),
+    getGame: gid => call('getGame', gid),
+    watchGame: (gid, cb, err) => sub('game', gid, null, cb, err),
+    updateGame: (gid, patch) => call('updateGame', gid, patch),
+    join: (gid, name) => call('join', gid, name),
+    getPlayer: gid => call('getPlayer', gid),
+    watchPlayers: (gid, cb, err) => sub('players', gid, null, cb, err),
+    answer: (gid, q, a) => call('answer', gid, q, a),
+    getMyAnswer: (gid, q) => call('getMyAnswer', gid, q),
+    watchAnswers: (gid, q, cb, err) => sub('answers', gid, q, cb, err)
+  };
 }
 
 // Firestore-Zeitstempel in Millisekunden umwandeln (auch verschachtelt).

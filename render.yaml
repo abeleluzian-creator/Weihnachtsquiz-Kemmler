@@ -1,0 +1,11 @@
+# Render-Blueprint: Dashboard → New → Blueprint → dieses Repository auswählen.
+services:
+  - type: web
+    name: kemmler-weihnachtsquiz
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true

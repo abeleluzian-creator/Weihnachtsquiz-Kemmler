@@ -22,37 +22,47 @@ Jeder spielt auf dem eigenen Handy: QR-Code scannen, Namen eingeben, mitspielen.
 **Automatisch weiter:** Ist der Schalter an (Standard), läuft das Quiz von selbst weiter: Auflösung 8 Sekunden, Top 10 8 Sekunden, dann die nächste Frage.
 Oben rechts lässt er sich jederzeit aus- und wieder einschalten. Ist er aus, geht es per Klick oder mit Enter weiter.
 
-## Einmalige Einrichtung (ca. 15 Minuten)
+## Online stellen auf Render (empfohlen, ca. 5 Minuten)
 
-Damit 300 Handys gleichzeitig mitspielen können, braucht das Quiz eine kleine Online-Datenbank. Dafür nutzen wir **Google Firebase**.
-Für ein Spiel mit 300 Personen reicht der kostenlose Tarif.
+Render startet den mitgelieferten kleinen Server (`server.js`). Er liefert die Webseiten aus und führt das Live-Spiel für alle Handys.
+Eine zusätzliche Datenbank ist **nicht** nötig.
 
-### 1. Firebase-Projekt anlegen
-1. <https://console.firebase.google.com> öffnen, mit einem Google-Konto anmelden und auf **„Projekt erstellen“** klicken, z. B. mit dem Namen `kemmler-weihnachtsquiz`. Google Analytics wird nicht gebraucht.
-2. **Build → Authentication → Jetzt starten → Anmeldemethode → „Anonym“ aktivieren.**
-3. **Build → Firestore Database → Datenbank erstellen**, Standort `europe-west3 (Frankfurt)`, im **Produktionsmodus** starten.
-4. In Firestore den Reiter **„Regeln“** öffnen, den Inhalt von [`firestore.rules`](firestore.rules) einfügen und auf **„Veröffentlichen“** klicken.
-5. **Projekteinstellungen (Zahnrad) → Allgemein → „Meine Apps“ → Web-Symbol `</>`**: App registrieren (Hosting nicht nötig).
-   Den angezeigten `firebaseConfig`-Block kopieren und in [`js/config.js`](js/config.js) statt `null` eintragen.
-   Diese Werte sind nicht geheim, sie stehen in jeder Firebase-Webseite. Die Sicherheit kommt aus den Regeln in Schritt 4.
+1. Auf <https://render.com> mit dem GitHub-Konto anmelden (**„Sign in with GitHub“**).
+2. **New → Blueprint** wählen, das Repository **Weihnachtsquiz-Kemmler** auswählen und auf **„Apply“** klicken.
+   Render liest die Einstellungen aus [`render.yaml`](render.yaml): Node, Region Frankfurt, kostenloser Tarif.
+   *Alternativ:* **New → Web Service** → Repository wählen → Runtime **Node**, Build Command `npm install`, Start Command `npm start`, Instance Type **Free**.
+3. Nach 2–3 Minuten steht oben die Adresse, z. B. `https://kemmler-weihnachtsquiz.onrender.com`.
+   - **Beamer / Spielleitung:** `https://…onrender.com/host.html` (kurz: `/beamer`)
+   - **Mitspieler:** kommen über den QR-Code auf dem Beamer automatisch auf die richtige Seite.
 
-### 2. Seite online stellen (GitHub Pages)
-1. Im GitHub-Repository: **Settings → Pages → Build and deployment → Source: „Deploy from a branch“, Branch `main`, Ordner `/ (root)` → Save.**
-2. Nach 1–2 Minuten ist das Quiz erreichbar unter
-   `https://abeleluzian-creator.github.io/Weihnachtsquiz-Kemmler/host.html`.
-   Der QR-Code auf dem Beamer zeigt automatisch auf die richtige Mitspieler-Seite.
+### Wichtig für den Abend
+- **Kostenloser Tarif schläft ein:** Nach 15 Minuten ohne Besucher legt Render den Server schlafen, und der erste Aufruf dauert dann etwa eine Minute.
+  Öffne die Beamer-Seite deshalb **10 Minuten vor Beginn**. Während des Spiels bleibt der Server wach.
+  Wer ganz sichergehen will, stellt für den Abend auf den Tarif **„Starter“** (ca. 7 $ pro Monat, jederzeit kündbar).
+- **Während der Feier nichts ins Repository hochladen.** Jede Änderung startet den Server neu, und das laufende Spiel ginge verloren (`autoDeploy` in `render.yaml`).
+- Der Spielstand liegt nur im Arbeitsspeicher des Servers. Nach einem Neustart legt man mit „Neues Spiel“ einfach ein frisches Spiel an.
 
-### 3. Vorher ausprobieren
-- **Ohne Firebase (Demo-Modus):** Solange `js/config.js` leer ist, läuft alles nur in einem Browser.
-  Öffne `host.html` und die Mitspieler-Seite in weiteren Tabs desselben Browsers.
-- **Mit Firebase:** Spiel anlegen, mit 2–3 Handys beitreten und mit „Jetzt starten“ beginnen. Danach mit „Neues Spiel“ ein frisches Spiel für die Feier anlegen.
+### Vorher ausprobieren
+Beamer-Seite öffnen, Spiel anlegen, mit 2–3 Handys über den QR-Code beitreten und mit „Jetzt starten“ beginnen.
+Danach mit „Neues Spiel“ ein frisches Spiel für die Feier anlegen.
+
+<details>
+<summary>Alternative ohne Render: GitHub Pages + Google Firebase</summary>
+
+Die Seiten laufen auch als reine Webseite (z. B. GitHub Pages). Dann braucht es für das Live-Spiel **Google Firebase**:
+1. Auf <https://console.firebase.google.com> ein Projekt erstellen.
+2. **Authentication → Anmeldemethode → „Anonym“** aktivieren.
+3. **Firestore Database** erstellen (Standort `europe-west3`, Produktionsmodus). Unter **„Regeln“** den Inhalt von [`firestore.rules`](firestore.rules) einfügen und veröffentlichen.
+4. **Projekteinstellungen → Meine Apps → Web-App** registrieren. Den `firebaseConfig`-Block in [`js/config.js`](js/config.js) eintragen.
+5. **GitHub → Settings → Pages** → Branch `main`, Ordner `/ (root)`.
+
+Ohne Firebase und ohne Server läuft die Seite im **Demo-Modus**: nur in einem Browser, mehrere Tabs.
+</details>
 
 ## Gut zu wissen
 - Der **Laptop der Spielleitung** steuert das Spiel. Diesen Tab während des Spiels offen lassen.
   Nach einem Neuladen geht es an derselben Stelle weiter, solange es derselbe Browser ist.
 - **Handys** dürfen neu laden: Name und Punkte bleiben erhalten. Wer später dazukommt, kann noch einsteigen (Knopf „QR-Code“ oben rechts).
-- **Kosten:** Ein Spiel mit 300 Personen braucht etwa 40.000 Lesezugriffe. Kostenlos sind 50.000 pro Tag.
-  Wer am selben Tag noch eine große Probe machen will, stellt das Projekt auf den Tarif „Blaze“ (Abrechnung nach Verbrauch). Ein Spiel kostet dort nur wenige Cent.
 - **Öffentliches Repository:** Die Fragen samt Lösungen stehen in `js/questions.js` und sind damit für jeden sichtbar, der das Repository findet.
   Die Handy-Seite selbst lädt die Lösungen nicht, sie bekommt jede Lösung erst bei der Auflösung.
 
@@ -62,8 +72,9 @@ Für ein Spiel mit 300 Personen reicht der kostenlose Tarif.
 | `host.html`, `js/host.js` | Beamer-Ansicht und Spielsteuerung |
 | `index.html`, `js/play.js` | Handy-Ansicht |
 | `js/questions.js` | die 20 Fragen (aus dem Original übernommen) |
-| `js/backend.js` | Verbindung zu Firebase und Demo-Modus |
-| `js/config.js` | Firebase-Zugangsdaten (einmalig eintragen) |
-| `firestore.rules` | Sicherheitsregeln: eine Antwort pro Person und Frage, nur solange die Frage offen ist |
+| `server.js`, `package.json`, `render.yaml` | Live-Server für Render (Webseiten + Spiel per WebSocket) |
+| `js/backend.js` | Verbindung zum Server, zu Firebase oder Demo-Modus |
+| `js/config.js` | nur für die Firebase-Variante |
+| `firestore.rules` | Sicherheitsregeln für die Firebase-Variante (der Server prüft dieselben Regeln) |
 | `js/vendor/` | Firebase-SDK und QR-Code-Bibliothek (MIT- bzw. Apache-Lizenz), lokal mitgeliefert |
 | `original/index.html` | das unveränderte Original-Quiz |
