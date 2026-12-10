@@ -4,7 +4,7 @@ Jeder spielt auf dem eigenen Handy: QR-Code scannen, Namen eingeben, mitspielen.
 
 - **Beamer / Spielleitung:** `host.html`
 - **Mitspieler (Handy):** `index.html` (öffnet sich über den QR-Code)
-- **Unverändertes Original-Quiz:** `original/index.html` (außerdem als Branch und Tag `original` gesichert)
+- **Unverändertes Original-Quiz:** `original/index.html` (außerdem im Branch `original` gesichert)
 
 ## So läuft ein Spiel
 
