@@ -2,292 +2,68 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kemmler Weihnachtsquiz (Copy)</title>
-<meta name="claude:search" content="Eine Quiz-Show für den Beamer mit 20 Multiple-Choice-Fragen in vier Runden: Firmenwissen, Baustoff-Wissen, Weihnachten und Schätzfragen. Mit Countdown, Auflösung, Punktetafel für Tisch-Teams oder Online-Modus mit Handy-Abstimmung über ein Formular, dazu ein Siegerpodest. Tannengrüner Hintergrund mit Christbaumkugeln und farbigen Antwortfeldern wie bei einer TV-Quizshow. Auch Pub-Quiz oder Weihnachtsquiz für die Firmenfeier.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c3a2b">
+<title>Kemmler Weihnachtsquiz – Mitspielen</title>
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 <style>
-/* VOICE occasion: a festive TV quiz show projected in a hall, readable from the back row
-   IDEA a Christmas game-show stage: baubles on a garland, coloured answer buzzers, a scoreboard and a podium
-   PICTURE the live question card: four big coloured answers and a countdown ring; garland and a numbered bauble on intro screens
-   COLOUR fir green ground, snow white ink, Christmas red, gold, ice blue
-   TYPE Fredoka (rounded display) + Nunito (text)
-   LAYOUT slim bar on top, one stage filling the screen; phone: stacked, timer beside the question number */
-:root{color-scheme:dark;--bg:#0c3a2b;--deep:#072519;--line:#24704f;--ink:#fff;--soft:#c6e2d4;--red:#e2333f;--gold:#f4b81c;--ice:#3a8ee6;--snow:#f6f6f1;--dark:#0f241b}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:radial-gradient(120% 90% at 50% 0%,#14583f 0%,var(--bg) 45%,var(--deep) 100%) fixed;background-color:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
-h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
-p{margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{min-height:100%;-webkit-tap-highlight-color:transparent}
+.wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.top .me{font-family:Nunito,sans-serif;font-weight:800;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+.main{flex:1;display:flex;flex-direction:column;gap:16px;padding-top:18px}
+.center{flex:1;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px}
+h1{font-size:clamp(28px,8vw,40px)}
+h2{font-size:clamp(22px,6.4vw,30px)}
+.big{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(54px,18vw,88px);line-height:1}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;display:grid;gap:12px}
+.card label{font-weight:800;display:grid;gap:6px}
+.full{width:100%}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);font-weight:800;font-size:14px}
+.meta b{color:var(--gold)}
+.cd{font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;color:var(--ink);min-width:2.4em;text-align:right}
+.cd.low{color:#ff8a92}
+.qt{font-size:clamp(20px,5.6vw,28px)}
+.choices{display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:16px;text-align:left;font-weight:800;font-size:18px;line-height:1.2;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);transition:transform .1s,opacity .2s}
+.choice:active{transform:scale(.98)}
+.choice:disabled{opacity:.35}
+.choice.sel{opacity:1;outline:4px solid #fff;outline-offset:2px}
+.res{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(34px,10vw,48px)}
+.res.ok{color:var(--ok)}
+.res.no{color:#ff8a92}
+.sol{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;font-weight:800;font-size:18px;text-align:left}
+.fact{color:var(--soft);text-align:left}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.stat div{background:rgba(255,255,255,.07);border-radius:16px;padding:12px}
+.stat b{display:block;font-family:Fredoka,sans-serif;font-size:34px;line-height:1.1}
+.stat span{color:var(--soft);font-weight:700;font-size:14px}
+.pod{display:grid;gap:8px;width:100%}
+.pod div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;font-weight:800}
+.pod .m{font-family:Fredoka,sans-serif;color:var(--gold)}
+.top10{display:grid;gap:6px}
+.tr{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:800;font-size:17px}
+.tr .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .pc{color:var(--soft);font-family:Fredoka,sans-serif}
+.tr .p{font-family:Fredoka,sans-serif;font-size:19px}
+.tr.m1{background:linear-gradient(90deg,rgba(244,184,28,.4),rgba(244,184,28,.12))}
+.tr.m2{background:linear-gradient(90deg,rgba(220,230,235,.28),rgba(220,230,235,.08))}
+.tr.m3{background:linear-gradient(90deg,rgba(234,166,108,.32),rgba(234,166,108,.1))}
+.err{color:#ff8a92;font-weight:800;min-height:1.4em}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<style>
-.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;display:none}
-.snow.on{display:block}
-.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.65;animation:fall linear infinite}
-@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
-.app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-.bar{display:flex;align-items:center;gap:12px;padding:10px max(2.5vw,16px);border-bottom:1px solid rgba(255,255,255,.08);background:rgba(4,25,17,.35)}
-.brand{display:flex;align-items:center;gap:10px;font-family:Fredoka,sans-serif;font-weight:600;font-size:20px;white-space:nowrap}
-.dots{flex:1;display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
-.dots .g{display:flex;gap:5px}
-.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
-.dots i.done{background:var(--soft)}
-.dots i.now{background:var(--gold);box-shadow:0 0 0 3px rgba(244,184,28,.3)}
-.tb{display:flex;gap:8px;margin-left:auto}
-.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);font-weight:800;font-size:15px;white-space:nowrap}
-.btn:hover{background:rgba(255,255,255,.14)}
-.btn:focus-visible,.step button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.btn.pri{background:var(--gold);color:var(--dark);border-color:var(--gold)}
-.btn.pri:hover{background:#ffcb3d}
-.btn.red{background:var(--red);border-color:var(--red)}
-.btn.big{font-size:20px;padding:12px 30px;min-height:56px;border-radius:16px}
-@media(max-width:760px){.dots{display:none}}
-@media(max-width:520px){.brand span,#bFull{display:none}}
-</style>
 <div class="snow" id="snow" aria-hidden="true"></div>
-<div class="app">
-<header class="bar">
-<div class="brand"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><rect x="9" y="0" width="8" height="6" rx="1.5" fill="#f4b81c"/><circle cx="13" cy="17" r="12" fill="#e2333f"/><circle cx="9" cy="13" r="3.2" fill="#fff" opacity=".55"/></svg><span>Kemmler Weihnachtsquiz</span></div>
-<nav class="dots" id="dots" aria-label="Fortschritt"></nav>
-<div class="tb"><button class="btn" data-act="pts">Punkte</button><button class="btn" data-act="set">Einstellungen</button><button class="btn" id="bFull" data-act="full">Vollbild</button></div>
-</header>
-<style>
-.scr{height:100%;overflow:auto;display:flex;flex-direction:column;padding:clamp(16px,3vw,44px) max(4vw,16px)}
-.garland{display:block;flex:none;width:calc(100% + 2*max(4vw,16px));height:clamp(90px,17vh,180px);margin:calc(-1*clamp(16px,3vw,44px)) calc(-1*max(4vw,16px)) 0}
-.hero{flex:1;display:grid;align-content:center;justify-items:center;text-align:center;gap:clamp(14px,2.4vh,28px);padding-block:12px}
-.hero h1{font-size:clamp(40px,min(7vw,10vh),110px);font-weight:700;max-width:20ch}
-.round .hero h1{font-size:clamp(36px,min(5.6vw,9vh),88px)}
-.sub{font-size:clamp(17px,1.8vw,26px);color:var(--soft)}
-.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(1100px,100%)}
-.rule{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;text-align:left}
-.rule b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(19px,1.7vw,26px)}
-.rule span{color:var(--soft);font-size:15px}
-.bb{width:clamp(120px,22vh,220px);height:auto;filter:drop-shadow(0 18px 22px rgba(0,0,0,.35))}
-@media(max-width:800px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<main class="stage" id="stage"><div class="scr"><div class="hero"><h1>Das große Kemmler-Weihnachtsquiz</h1><p class="sub">Wird geladen …</p></div></div></main>
-<style>
-.q{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:clamp(10px,2vh,22px) clamp(16px,3vw,40px)}
-.chipw{grid-column:1;grid-row:1}
-.chip{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.1);font-weight:800;font-size:clamp(14px,1.2vw,18px);color:var(--soft)}
-.chip b{color:var(--gold);white-space:nowrap}
-.qt{grid-column:1;grid-row:2;align-self:center;font-size:clamp(27px,3.9vw,64px)}
-.timer{grid-column:2;grid-row:1/3;align-self:center;width:clamp(110px,14vw,220px);aspect-ratio:1;position:relative}
-.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
-.timer circle{fill:none;stroke-width:8}
-.timer .bg{stroke:rgba(255,255,255,.14)}
-.timer .fg{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:276.46;transition:stroke-dashoffset .3s linear}
-.timer .n{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(40px,5.6vw,92px)}
-.timer.end .fg{stroke:var(--red)}
-.timer.end .n{color:#ff8a92}
-.ans{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.5vw,20px)}
-.a{display:flex;align-items:center;gap:clamp(12px,1.3vw,20px);min-height:clamp(62px,10.5vh,118px);padding:clamp(10px,1.3vw,18px) clamp(14px,1.6vw,24px);border-radius:18px;font-weight:800;font-size:clamp(19px,2.2vw,36px);line-height:1.15;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);transition:opacity .35s,transform .35s}
-.l{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:12px;background:rgba(0,0,0,.18);font-family:Fredoka,sans-serif}
-.a0{background:var(--red);color:#fff}
-.a1{background:var(--ice);color:#fff}
-.a2{background:var(--gold);color:var(--dark)}
-.a3{background:var(--snow);color:var(--dark)}
-.rev .a{opacity:.25}
-.rev .a.ok{opacity:1;transform:scale(1.02);outline:5px solid #fff;outline-offset:3px}
-.rev .a.ok::after{content:"✓";margin-left:auto;font-size:1.25em}
-.fact{grid-column:1/-1;min-height:3.1em;font-size:clamp(16px,1.55vw,24px);color:var(--soft);visibility:hidden}
-.rev .fact{visibility:visible}
-.fact b{color:var(--gold)}
-.q.nt .qt,.q.nt .chipw{grid-column:1/-1}
-.ctl{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:auto;padding-top:12px}
-@media(max-width:700px){.q{grid-template-rows:auto auto auto auto auto}.chipw{align-self:center}.qt{grid-column:1/-1}.timer{grid-row:1;width:84px}.ans{grid-template-columns:minmax(0,1fr)}}
-</style>
-<style>
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:clamp(14px,2.4vh,26px)}
-.head h2{font-size:clamp(30px,3.6vw,54px)}
-.head .sub{margin-top:6px}
-.recap{display:grid;gap:10px;width:min(1240px,100%);margin:0 auto}
-.rc{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:16px;padding:12px 18px;border-radius:14px;background:rgba(255,255,255,.07)}
-.num{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(22px,2vw,30px);color:var(--soft)}
-.qq{font-size:clamp(15px,1.3vw,20px);color:var(--soft)}
-.aa{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(17px,1.6vw,26px)}
-.badge{flex:none;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:9px;font-family:Fredoka,sans-serif}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
-.nm{font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.step{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.step button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.13);font-size:24px;font-weight:800;line-height:1}
-.step button:hover{background:rgba(255,255,255,.24)}
-.step output{font-family:Fredoka,sans-serif;font-size:32px;font-weight:700;min-width:1.4em;text-align:center}
-.tot{font-size:14px;color:var(--soft)}
-.rank{display:grid;gap:8px;width:min(1100px,100%);margin:0 auto}
-.rk{display:grid;grid-template-columns:2.4em minmax(6em,14em) minmax(0,1fr) 2.6em;align-items:center;gap:12px;font-weight:800;font-size:clamp(16px,1.4vw,22px)}
-.rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pc{font-family:Fredoka,sans-serif;color:var(--soft)}
-.bw{height:clamp(16px,2.4vh,28px);background:rgba(255,255,255,.08);border-radius:8px;overflow:hidden}
-.bf{display:block;height:100%;background:var(--soft);border-radius:8px}
-.rk.top .bf{background:var(--gold)}
-.rk .p{text-align:right;font-family:Fredoka,sans-serif;font-size:1.2em}
-@media(max-width:700px){.rc{grid-template-columns:2em minmax(0,1fr)}.aa{grid-column:2}.rk{grid-template-columns:2em minmax(5em,8em) minmax(0,1fr) 2.4em;gap:8px}}
-</style>
-<style>
-.fin .ft{text-align:center;font-size:clamp(34px,5vw,74px)}
-.pod{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:clamp(10px,2vw,28px);width:min(1000px,100%);margin:clamp(12px,3vh,32px) auto 0;min-height:240px}
-.pl{display:grid;gap:8px;text-align:center}
-.who{font-family:Fredoka,sans-serif;font-size:clamp(20px,2.6vw,40px);font-weight:600;line-height:1.1;overflow-wrap:anywhere}
-.pts{color:var(--soft);font-weight:800;min-height:1.5em}
-.blk{border-radius:16px 16px 0 0;display:grid;place-items:start center;padding-top:12px;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(40px,6vw,90px);box-shadow:inset 0 -10px 0 rgba(0,0,0,.12)}
-.p1 .blk{height:clamp(150px,32vh,330px);background:linear-gradient(#ffd660,#d99a00);color:var(--dark)}
-.p2 .blk{height:clamp(110px,23vh,240px);background:linear-gradient(#eef2f3,#a7b5bb);color:var(--dark)}
-.p3 .blk{height:clamp(80px,16vh,170px);background:linear-gradient(#eaa66c,#a65b24);color:#fff}
-.hid .who{color:rgba(255,255,255,.35)}
-.rest{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;color:var(--soft);font-weight:700;margin-top:16px}
-.rest span{white-space:nowrap}
-</style>
-<style>
-.foot{display:flex;justify-content:space-between;gap:16px;padding:8px max(2.5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid rgba(255,255,255,.08)}
-.foot .k{display:flex;gap:18px;flex-wrap:wrap}
-kbd{font:800 12px Nunito,sans-serif;padding:1px 6px;border:1px solid rgba(255,255,255,.3);border-radius:5px;margin-right:4px}
-@media(max-width:700px){.foot{display:none}}
-</style>
-<footer class="foot"><span class="k"><span><kbd>←</kbd><kbd>→</kbd>blättern</span><span><kbd>Leertaste</kbd>Timer</span><span><kbd>Enter</kbd>auflösen und weiter</span><span><kbd>F</kbd>Vollbild</span></span><span id="pos"></span></footer>
+<div class="wrap">
+<div class="top"><span>🎄 Kemmler Weihnachtsquiz</span><span class="me" id="me"></span></div>
+<main class="main" id="main" aria-live="polite"><div class="center"><div class="spin"></div><p class="sub">Verbindung wird aufgebaut …</p></div></main>
 </div>
-<style>
-.ov{position:fixed;inset:0;background:rgba(3,18,12,.75);display:none;place-items:center;z-index:10;padding:16px}
-.ov.on{display:grid}
-.dlg{background:#0f4433;border:1px solid var(--line);border-radius:20px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(18px,3vw,32px);display:grid;gap:14px}
-.dlg h2{font-size:32px}
-.dlg label{display:grid;gap:6px;font-weight:800}
-.dlg input,.dlg textarea,.dlg select{font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
-.dlg input:focus-visible,.dlg textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.dlg textarea{min-height:170px;resize:vertical}
-.two{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.two label{flex:1 1 160px}
-.note{font-size:14px;color:var(--soft)}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.scroll{overflow-x:auto}
-.pt{border-collapse:collapse;width:100%}
-.pt th,.pt td{padding:6px 8px;text-align:right;border-bottom:1px solid rgba(255,255,255,.1)}
-.pt th:first-child,.pt td:first-child{text-align:left}
-.pt input{width:3.6em;text-align:right;padding:6px 8px}
-.pt .sum{font-family:Fredoka,sans-serif;font-size:20px}
-@media(max-width:600px){.pt{font-size:13px}.pt th,.pt td{padding:6px 4px}.pt input{width:3em}}
-</style>
-<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Dialog"><div class="dlg" id="dlg"></div></div>
-<script>
-{
-const R=[
-{n:'Kemmler – unsere Firma',q:[
-{t:'In welchem Jahr beginnt die Geschichte der Kemmler-Firmenfamilie?',a:['1885','1912','1949','1972'],c:0,f:'2025 hat die Firmenfamilie ihr 140-jähriges Bestehen gefeiert.'},
-{t:'Auf wen geht die Kemmler-Firmengruppe zurück?',a:['Gottlieb Daimler','Michael Pflumm','Robert Bosch','Margarete Steiff'],c:1,f:'Er kaufte 1885 eine Pulvermühle in Dußlingen und baute daraus ein Werk für Betonwaren.'},
-{t:'In der wievielten Generation wird Kemmler als Familienunternehmen geführt?',a:['In der zweiten','In der dritten','In der fünften','In der achten'],c:2,f:'Zur Firmenfamilie gehören sechs Schwesterfirmen. Die größte davon ist Kemmler Baustoffe.'},
-{t:'In welchem Bereich ist Kemmler Baustoffe in Baden-Württemberg Marktführer?',a:['Dämmstoffe','Werkzeug','Gartenmöbel','Fliesen'],c:3,f:'Der Grund: die größte Fliesenauswahl im ganzen Land.'},
-{t:'Was stellt die Schwesterfirma Kemmlit her?',a:['Dachfenster','WC- und Sanitärtrennwände','Gartenhäuser','Pflastersteine'],c:1,f:'Kemmlit sitzt seit 1972 in Dußlingen und baut inzwischen auch Spinde und Reinraummöbel.'}]},
-{n:'Baustoff-Wissen',q:[
-{t:'Welche Maße hat ein Mauerziegel im Normalformat (NF)?',a:['250 × 120 × 65 mm','240 × 115 × 71 mm','215 × 102,5 × 65 mm','300 × 150 × 100 mm'],c:1,f:'Die 215er-Maße gehören übrigens zum britischen Standardziegel.'},
-{t:'Wofür steht „KS“ bei KS-Steinen?',a:['Kalksandstein','Keramikstein','Klinkerstein','Kunststein'],c:0,f:'Kalk, Sand und Wasser werden gepresst und unter Dampfdruck gehärtet.'},
-{t:'Aus welchen drei Grundstoffen besteht Beton?',a:['Kalk, Ton und Wasser','Gips, Sand und Leim','Zement, Wasser und Gesteinskörnung','Zement, Sägemehl und Wasser'],c:2,f:'Den größten Anteil hat die Gesteinskörnung, also Sand und Kies.'},
-{t:'Was bedeutet „DN“ bei einem Betonrohr DN 1600?',a:['Deutsche Norm','Druckniveau','Dichtungsnummer','Nennweite'],c:3,f:'DN 1600 heißt rund 1,60 Meter Innendurchmesser. Da kann man fast aufrecht durchlaufen.'},
-{t:'Was gibt die R-Klasse bei Bodenfliesen an, zum Beispiel R10?',a:['Die Rutschhemmung','Die Reinigungsklasse','Die Rissfestigkeit','Den Rohstoff'],c:0,f:'Je höher die Zahl, desto rutschfester. Die Skala reicht von R9 bis R13.'}]},
-{n:'Weihnachten',q:[
-{t:'Welcher Weihnachtsmarkt gilt als einer der ältesten Deutschlands und wird schon 1434 erwähnt?',a:['Nürnberger Christkindlesmarkt','Dresdner Striezelmarkt','Frankfurter Weihnachtsmarkt','Kölner Domweihnachtsmarkt'],c:1,f:'Sein Name kommt vom „Striezel“, so hieß früher der Christstollen.'},
-{t:'Was essen viele Familien in Japan traditionell an Weihnachten?',a:['Sushi-Platten','Ramen','Frittiertes Hähnchen von KFC','Gänsebraten'],c:2,f:'Eine Werbekampagne von 1974 machte das Hähnchen zum Festessen. Viele bestellen Wochen im Voraus.'},
-{t:'Der „größte Weihnachtsbaum der Welt“ steht in Dortmund. Woraus besteht er?',a:['Aus einer einzigen Riesentanne','Aus Kunststoff-Zweigen','Aus recycelten Paletten','Aus rund 1.200 Fichten auf einem Gerüst'],c:3,f:'Gerüstbauer setzen ihn seit 1996 jedes Jahr zusammen. Er ist 45 Meter hoch.'},
-{t:'Welche Band veröffentlichte 1984 den Weihnachtshit „Last Christmas“?',a:['Wham!','Duran Duran','Spandau Ballet','Culture Club'],c:0,f:'Erst 2023, fast 40 Jahre später, wurde der Song in Großbritannien zur offiziellen Weihnachts-Nummer-1.'},
-{t:'Wie lautet Kevins Nachname in „Kevin – Allein zu Haus“?',a:['McFly','Kingsley','McCallister','Murphy'],c:2,f:'Der Film kam 1990 ins Kino und läuft seitdem fast jedes Jahr zu Weihnachten im Fernsehen.'}]},
-{n:'Zahlen, bitte!',q:[
-{t:'Wie viele Stammkunden hat Kemmler Baustoffe ungefähr?',a:['rund 3.700','rund 37.000','rund 370.000','rund 3,7 Millionen'],c:1,f:'Dazu kommen mehr als 100.000 Bauprodukte, die just-in-time lieferbar sind.'},
-{t:'Wie lange hat Kemmler nach eigener Aussage nach einem passenden Standort in Freiburg gesucht?',a:['2 Jahre','5 Jahre','10 Jahre','20 Jahre'],c:3,f:'Ende 2020 wurde man im Freiburger Industriegebiet Nord fündig.'},
-{t:'Wie viel wiegt ein Kubikmeter Normalbeton ungefähr?',a:['rund 0,8 Tonnen','rund 2,4 Tonnen','rund 4 Tonnen','rund 7 Tonnen'],c:1,f:'Ein Fahrmischer mit 8 m³ hat also rund 19 Tonnen Beton an Bord.'},
-{t:'Wie viele Weihnachtsbäume werden in Deutschland pro Jahr ungefähr verkauft?',a:['rund 2,5 Millionen','rund 8 Millionen','rund 24 Millionen','rund 60 Millionen'],c:2,f:'Die meisten wachsen in Deutschland. Das größte Anbaugebiet ist das Sauerland.'},
-{t:'Schätzfrage zum Schluss: Wie viele Kolleginnen und Kollegen sind heute zur Weihnachtsfeier eingeladen?',a:['rund 90','rund 120','rund 150','rund 180'],c:3,f:'Schön, dass ihr alle da seid! Frohe Weihnachten und einen guten Rutsch.'}]}
-];
-const L='ABCD',KEY='kemmler-weihnachtsquiz-v1';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defTables=n=>Array.from({length:n},(_,i)=>'Tisch '+(i+1));
-const W0=()=>[0,1,2].map(()=>({n:'',p:''}));
-let st={step:0,rev:{},tables:defTables(18),pts:{},secs:30,fin:0,mode:'forms',win:W0()};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.step==='number')Object.assign(st,s)}catch(e){}
-let S=[],QI=[],NQ=0;
-const online=()=>st.mode==='forms';
-function build(){S=[{k:'start'}];QI=[];let no=0;R.forEach((r,ri)=>{S.push({k:'round',ri});r.q.forEach((q,qi)=>{QI.push(S.length);S.push({k:'q',ri,qi,no:++no})});if(!online())S.push({k:'recap',ri},{k:'score',ri})});S.push({k:'final'});NQ=no}
-build();
-let rankView=false,tm={left:30,total:30,run:false,h:0,end:0},ac=null;
-const $=id=>document.getElementById(id);
-const stage=$('stage'),ov=$('ov'),dlg=$('dlg');
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const P=t=>{let p=st.pts[t];if(!Array.isArray(p)){p=R.map(()=>0);st.pts[t]=p}return p};
-const tot=t=>P(t).reduce((a,b)=>a+(+b||0),0);
-const order=()=>st.tables.map((_,i)=>i).sort((a,b)=>tot(b)-tot(a)||a-b);
-const G=[['or','#ff7b7b','#b3121f'],['og','#ffe28f','#c98a00'],['ob','#a8d6ff','#1f63b8'],['ow','#ffffff','#a9bfb4']].map(([k,a,c])=>`<radialGradient id="${k}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join('');
-const garland=seed=>{let s=seed,b='';const r=()=>(s=s*16807%2147483647)/2147483647,C=['or','og','ob','ow'];
-for(let x=34;x<2390;x+=62){const k=Math.min(3,Math.floor((x+20)/610)),t=(x+20-k*610)/610,y=10+160*t*(1-t),ln=14+r()*46,rad=13+r()*11,cy=y+ln+8+rad,c=C[Math.floor(r()*4)];
-b+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+ln}" stroke="#f4b81c" stroke-width="1.5" opacity=".7"/><rect x="${x-5}" y="${y+ln}" width="10" height="9" rx="2" fill="#f4b81c"/><circle cx="${x}" cy="${cy}" r="${rad}" fill="url(#${c})"/><ellipse cx="${x-rad*.35}" cy="${cy-rad*.4}" rx="${rad*.28}" ry="${rad*.18}" fill="#fff" opacity=".55"/>`}
-const d='M-20 10Q285 90 590 10Q895 90 1200 10Q1505 90 1810 10Q2115 90 2420 10';
-return `<svg class="garland" viewBox="0 0 2400 180" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>${G}</defs>${b}<path d="${d}" fill="none" stroke="#1d6b4c" stroke-width="12" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3a9a6f" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/></svg>`};
-const bauble=n=>`<svg class="bb" viewBox="0 0 200 240" aria-hidden="true"><defs><radialGradient id="bbg" cx=".33" cy=".3" r=".9"><stop offset="0" stop-color="#ff8080"/><stop offset=".5" stop-color="#e2333f"/><stop offset="1" stop-color="#7d0c16"/></radialGradient></defs><circle cx="100" cy="13" r="9" fill="none" stroke="#f4b81c" stroke-width="5"/><rect x="74" y="22" width="52" height="28" rx="6" fill="#f4b81c"/><rect x="74" y="42" width="52" height="8" fill="#c98a00"/><circle cx="100" cy="144" r="94" fill="url(#bbg)"/><path d="M24 92Q100 114 176 92M32 204Q100 224 168 204" stroke="#f4b81c" stroke-width="5" fill="none" opacity=".85"/><ellipse cx="58" cy="112" rx="18" ry="11" fill="#fff" opacity=".3" transform="rotate(-35 58 112)"/><text x="100" y="178" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="96" fill="#fff">${n}</text></svg>`;
-const qno=(ri,qi)=>S[QI.find(i=>S[i].ri===ri&&S[i].qi===qi)].no;
-const btnNext=(label)=>`<button class="btn pri" data-act="next">${label}</button>`;
-const V={
-start:()=>`<div class="scr">${garland(11)}<div class="hero"><h1>Das große Kemmler-Weihnachtsquiz</h1><p class="sub">${online()?'Erst spielt jeder auf dem Handy, dann lösen wir gemeinsam auf.':'Vier Runden, zwanzig Fragen und am Ende ein Siegertisch.'}</p><div class="rules">${(online()?[['QR-Code scannen','und Namen eintragen'],['20 Fragen','auf dem Handy beantworten'],['1 Punkt','für jede richtige Antwort'],['Gleichstand?','Dann gewinnt, wer schneller war']]:[['Jeder Tisch','spielt als ein Team'],['A, B, C oder D','auf den Antwortzettel schreiben'],[st.secs+' Sekunden','Bedenkzeit pro Frage'],['1 Punkt','für jede richtige Antwort']]).map(([b,s])=>`<div class="rule"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div><div><button class="btn pri big" data-act="next">${online()?'Auflösung starten':'Quiz starten'}</button></div></div></div>`,
-round:s=>`<div class="scr round">${garland(29+s.ri*7)}<div class="hero">${bauble(s.ri+1)}<h1>${esc(R[s.ri].n)}</h1><p class="sub">${online()?'Auflösung ':''}Runde ${s.ri+1} von ${R.length} mit ${R[s.ri].q.length} Fragen</p><div><button class="btn pri big" data-act="next">Erste Frage</button></div></div></div>`,
-q:s=>{const q=R[s.ri].q[s.qi],rv=!!st.rev[st.step];
-const on=online();
-return `<div class="scr q${rv?' rev':''}${on?' nt':''}"><div class="chipw"><span class="chip">${esc(R[s.ri].n)}<b>Frage ${s.no} von ${NQ}</b></span></div><h2 class="qt">${esc(q.t)}</h2>${on?'':`<div class="timer" id="tmr"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg"/></svg><div class="n">${st.secs}</div></div>`}<div class="ans">${q.a.map((a,i)=>`<div class="a a${i}${i===q.c?' ok':''}"><span class="l">${L[i]}</span><span>${esc(a)}</span></div>`).join('')}</div><p class="fact"><b>Lösung ${L[q.c]}: ${esc(q.a[q.c])}</b><br>${esc(q.f)}</p><div class="ctl"><button class="btn" data-act="prev">Zurück</button>${rv?btnNext('Weiter'):(on?'':'<button class="btn" id="bT" data-act="timer">Timer starten</button>')+'<button class="btn red" data-act="reveal">Auflösen</button>'}</div></div>`},
-recap:s=>`<div class="scr"><div class="head"><div><h2>Auflösung Runde ${s.ri+1}</h2><p class="sub">Zettel mit dem Nachbartisch tauschen und die richtigen Antworten zählen. Jede richtige Antwort gibt 1 Punkt.</p></div></div><div class="recap">${R[s.ri].q.map((q,i)=>`<div class="rc"><span class="num">${qno(s.ri,i)}</span><span class="qq">${esc(q.t)}</span><span class="aa"><span class="badge a${q.c}">${L[q.c]}</span>${esc(q.a[q.c])}</span></div>`).join('')}</div><div class="ctl"><button class="btn" data-act="prev">Zurück</button>${btnNext('Punkte eintragen')}</div></div>`,
-score:s=>{const ri=s.ri,last=ri===R.length-1;
-const body=rankView?rankHtml():`<div class="cards">${st.tables.map((n,t)=>`<div class="card"><div class="nm" title="${esc(n)}">${esc(n)}</div><div class="step"><button data-act="inc" data-t="${t}" data-d="-1" aria-label="${esc(n)} minus 1">−</button><output id="o${t}">${P(t)[ri]}</output><button data-act="inc" data-t="${t}" data-d="1" aria-label="${esc(n)} plus 1">+</button></div><div class="tot" id="g${t}">Gesamt ${tot(t)}</div></div>`).join('')}</div>`;
-return `<div class="scr"><div class="head"><div><h2>${rankView?'Zwischenstand nach Runde '+(ri+1):'Punkte für Runde '+(ri+1)}</h2><p class="sub">${rankView?'Alle Tische nach Gesamtpunkten':'Pro Tisch 0 bis '+R[ri].q.length+' Punkte eintragen'}</p></div><button class="btn" data-act="rankv">${rankView?'Punkte eintragen':'Zwischenstand zeigen'}</button></div>${body}<div class="ctl"><button class="btn" data-act="prev">Zurück</button>${btnNext(last?'Zur Siegerehrung':'Nächste Runde')}</div></div>`},
-final:()=>{const on=online(),o=order(),cls=['p2','p1','p3'],need=[2,3,1],place=[2,1,3];
-const ent=(on?[st.win[1],st.win[0],st.win[2]].map(w=>({n:w.n||'–',p:w.p})):[o[1],o[0],o[2]].map(t=>t==null?{n:'–',p:''}:{n:st.tables[t],p:tot(t)}));
-return `<div class="scr fin"><h2 class="ft">${st.fin>=3?'Frohe Weihnachten!':'Und die Gewinner sind …'}</h2><div class="pod">${ent.map((e,i)=>{const show=st.fin>=need[i];return `<div class="pl ${cls[i]}${show?'':' hid'}"><div class="who">${show?esc(e.n):'?'}</div><div class="pts">${show&&e.p!==''?esc(e.p)+' Punkte':''}</div><div class="blk">${place[i]}</div></div>`}).join('')}</div>${st.fin>=3&&!on?`<div class="rest">${o.slice(3).map((t,i)=>`<span>${i+4}. ${esc(st.tables[t])}: ${tot(t)}</span>`).join('')}</div>`:''}<div class="ctl"><button class="btn" data-act="prev">Zurück</button>${on?'<button class="btn" data-act="win">Sieger eintragen</button>':''}${st.fin<3?btnNext(['Platz 3 aufdecken','Platz 2 aufdecken','Sieger aufdecken'][st.fin]):''}</div></div>`}
-};
-function rankHtml(){const o=order(),mx=Math.max(1,...o.map(tot));let place=0,prev=null;
-return `<div class="rank">${o.map((t,i)=>{const v=tot(t);if(v!==prev){place=i+1;prev=v}return `<div class="rk${place<=3?' top':''}"><span class="pc">${place}.</span><span class="rn">${esc(st.tables[t])}</span><span class="bw"><span class="bf" style="width:${(v/mx*100).toFixed(1)}%"></span></span><span class="p">${v}</span></div>`}).join('')}</div>`}
-function dots(){let h='',n=0;R.forEach(r=>{h+='<span class="g">';r.q.forEach(()=>{const i=QI[n++];h+=`<i class="${i<st.step?'done':i===st.step?'now':''}"></i>`});h+='</span>'});$('dots').innerHTML=h}
-function render(){const s=S[st.step];stage.innerHTML=V[s.k](s);$('snow').classList.toggle('on',s.k==='start'||s.k==='final');dots();
-$('pos').textContent=s.k==='q'?`Frage ${s.no} von ${NQ}`:s.k==='start'?'Start':s.k==='final'?'Siegerehrung':`Runde ${s.ri+1}`;drawTimer()}
-function drawTimer(){const el=$('tmr');if(!el)return;el.querySelector('.fg').style.strokeDashoffset=(276.46*(1-tm.left/tm.total)).toFixed(2);el.querySelector('.n').textContent=tm.left;el.classList.toggle('end',tm.left===0);
-const b=$('bT');if(b)b.textContent=tm.run?'Pause':tm.left===0?'Neu starten':tm.left<tm.total?'Fortsetzen':'Timer starten'}
-function stopTimer(){clearInterval(tm.h);tm.run=false}
-function resetTimer(){stopTimer();tm.left=tm.total=st.secs;drawTimer()}
-function tick(){const l=Math.max(0,Math.ceil((tm.end-Date.now())/1000));if(l!==tm.left){tm.left=l;drawTimer()}if(l===0){stopTimer();drawTimer();gong()}}
-function toggleTimer(){if(online()||S[st.step].k!=='q'||st.rev[st.step])return;if(tm.run){stopTimer();drawTimer();return}if(tm.left<=0)tm.left=tm.total;tm.run=true;tm.end=Date.now()+tm.left*1000;tm.h=setInterval(tick,200);drawTimer()}
-function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
-function gong(){if(!ac)return;try{const t=ac.currentTime;[523.25,659.25,783.99].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+i*.12;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+1.2);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+1.3)})}catch(e){}}
-function go(i){i=Math.max(0,Math.min(S.length-1,i));if(i!==st.step){st.step=i;rankView=false}render();resetTimer();save()}
-function reveal(){if(S[st.step].k!=='q')return;st.rev[st.step]=1;stopTimer();render();save()}
-function next(){const s=S[st.step];if(s.k==='q'&&!st.rev[st.step])reveal();else if(s.k==='final'){if(st.fin<3){st.fin++;render();save()}}else go(st.step+1)}
-function full(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
-function openOv(){ov.classList.add('on');const f=dlg.querySelector('input,textarea,button');if(f)f.focus()}
-function closeOv(){ov.classList.remove('on');render()}
-function openPts(){dlg.innerHTML=`<h2>Punktetabelle</h2><p class="note">Hier lassen sich alle Runden nachträglich korrigieren.</p><div class="scroll"><table class="pt"><thead><tr><th>Tisch</th>${R.map((_,i)=>`<th>R${i+1}</th>`).join('')}<th>Gesamt</th></tr></thead><tbody>${st.tables.map((n,t)=>`<tr><td>${esc(n)}</td>${R.map((r,ri)=>`<td><input id="p${t}_${ri}" type="number" inputmode="numeric" min="0" max="${r.q.length}" value="${P(t)[ri]}" data-t="${t}" data-r="${ri}" aria-label="${esc(n)} Runde ${ri+1}"></td>`).join('')}<td class="sum" id="s${t}">${tot(t)}</td></tr>`).join('')}</tbody></table></div><div class="row"><button class="btn pri" data-act="close">Fertig</button></div>`;openOv()}
-function openWin(){dlg.innerHTML=`<h2>Sieger eintragen</h2><p class="note">In Microsoft Forms: Antworten, dann In Excel öffnen. Nach Gesamtpunktzahl sortieren. Bei Gleichstand gewinnt, wer schneller war (Fertigstellungszeit minus Startzeit).</p>${[0,1,2].map(i=>`<div class="two"><label for="w${i}">Platz ${i+1}<input id="w${i}" value="${esc(st.win[i].n)}" placeholder="Vorname Nachname"></label><label for="wp${i}" style="flex:0 1 120px">Punkte<input id="wp${i}" type="number" min="0" max="${NQ}" value="${esc(st.win[i].p)}"></label></div>`).join('')}<div class="row"><button class="btn pri" data-act="saveWin">Speichern</button></div>`;openOv()}
-function openSet(){dlg.innerHTML=`<h2>Einstellungen</h2><label for="sMode">Wie wird gespielt?<select id="sMode"><option value="forms"${online()?' selected':''}>Online: jeder spielt am Handy (Microsoft Forms), danach Auflösung am Beamer</option><option value="tables"${online()?'':' selected'}>Am Tisch: Teams mit Antwortzetteln, Punkte hier eintragen</option></select></label><label for="sNames">Tische oder Teams, ein Name pro Zeile</label><textarea id="sNames">${esc(st.tables.join('\n'))}</textarea><div class="two"><label for="sN">Anzahl Tische<input id="sN" type="number" min="1" max="60" value="${st.tables.length}"></label><button class="btn" data-act="gen">Namensliste neu erzeugen</button></div><label for="sSec">Sekunden pro Frage<input id="sSec" type="number" min="5" max="120" value="${st.secs}"></label><p class="note">Alles wird nur in diesem Browser gespeichert. Öffne das Quiz am Abend am besten auf demselben Laptop, auf dem du es vorbereitest.</p><div class="row"><button class="btn" data-act="resetPts">Punkte zurücksetzen</button><button class="btn" data-act="restart">Quiz neu starten</button><button class="btn pri" data-act="saveSet">Speichern</button></div>`;openOv()}
-function arm(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed='1';const txt=b.textContent;b.textContent='Wirklich? Nochmal klicken';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=txt}},4000)}
-const clampInt=(v,a,b,d)=>{v=parseInt(v,10);return isNaN(v)?d:Math.max(a,Math.min(b,v))};
-const act={
-next,prev:()=>go(st.step-1),timer:toggleTimer,reveal,full,pts:()=>online()?openWin():openPts(),set:openSet,close:closeOv,win:openWin,
-saveWin:()=>{st.win=[0,1,2].map(i=>({n:$('w'+i).value.trim().slice(0,60),p:$('wp'+i).value.trim().slice(0,4)}));save();closeOv()},
-rankv:()=>{rankView=!rankView;render()},
-inc:b=>{const t=+b.dataset.t,ri=S[st.step].ri,p=P(t);p[ri]=Math.max(0,Math.min(R[ri].q.length,(+p[ri]||0)+(+b.dataset.d)));$('o'+t).textContent=p[ri];$('g'+t).textContent='Gesamt '+tot(t);save()},
-gen:()=>{$('sNames').value=defTables(clampInt($('sN').value,1,60,18)).join('\n')},
-saveSet:()=>{const n=$('sNames').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,60);st.tables=n.length?n:defTables(18);st.secs=clampInt($('sSec').value,5,120,30);const m=$('sMode').value==='tables'?'tables':'forms';if(m!==st.mode){st.mode=m;st.rev={};st.fin=0;build();st.step=0}save();closeOv();resetTimer()},
-resetPts:b=>arm(b,()=>{st.pts={};save();closeOv()}),
-restart:b=>arm(b,()=>{st.rev={};st.fin=0;st.pts={};st.win=W0();ov.classList.remove('on');st.step=-1;go(0)})
-};
-document.addEventListener('click',e=>{audio();const b=e.target.closest('[data-act]');if(b){if(act[b.dataset.act])act[b.dataset.act](b);return}if(e.target===ov)closeOv()});
-dlg.addEventListener('input',e=>{const el=e.target;if(el.dataset.r===undefined)return;const t=+el.dataset.t,ri=+el.dataset.r;P(t)[ri]=clampInt(el.value,0,R[ri].q.length,0);$('s'+t).textContent=tot(t);save()});
-document.addEventListener('keydown',e=>{if(ov.classList.contains('on')){if(e.key==='Escape')closeOv();return}if(e.target.closest('input,textarea'))return;
-const k=e.key;if((k==='Enter'||k===' ')&&e.target.closest('button'))return;audio();
-if(k==='ArrowRight'||k==='PageDown'||k==='Enter'){e.preventDefault();next()}else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(st.step-1)}else if(k===' '){e.preventDefault();toggleTimer()}else if(k==='f'||k==='F')full()});
-document.addEventListener('fullscreenchange',()=>{$('bFull').textContent=document.fullscreenElement?'Vollbild aus':'Vollbild'});
-let sh='';for(let i=0;i<46;i++){const z=(2+Math.random()*5).toFixed(1);sh+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;--dx:${Math.round(Math.random()*80-40)}px;animation-duration:${(9+Math.random()*12).toFixed(1)}s;animation-delay:-${(Math.random()*20).toFixed(1)}s"></i>`}$('snow').innerHTML=sh;
-function boot(d){if(d&&typeof d.step==='number')Object.assign(st,d);if(!Array.isArray(st.win)||st.win.length<3)st.win=W0();build();if(!Array.isArray(st.tables)||!st.tables.length)st.tables=defTables(18);if(!st.pts||typeof st.pts!=='object')st.pts={};st.step=Math.max(0,Math.min(S.length-1,st.step|0));tm.left=tm.total=st.secs;render()}
-if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>st);
-if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
-}
-</script>
+<script type="module" src="js/play.js"></script>
 </body>
 </html>

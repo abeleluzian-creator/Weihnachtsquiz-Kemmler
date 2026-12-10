@@ -1,0 +1,28 @@
+/* Gemeinsame Gestaltung aus dem Original: Tannengrün, Schneeweiß, Weihnachtsrot, Gold, Eisblau. */
+:root{color-scheme:dark;--bg:#0c3a2b;--deep:#072519;--line:#24704f;--ink:#fff;--soft:#c6e2d4;--red:#e2333f;--gold:#f4b81c;--ice:#3a8ee6;--snow:#f6f6f1;--dark:#0f241b;--ok:#3cc47c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 0%,#14583f 0%,var(--bg) 45%,var(--deep) 100%) fixed;background-color:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);font-weight:800;font-size:15px;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn:focus-visible,.choice:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.pri{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+.btn.pri:hover{background:#ffcb3d}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.big{font-size:20px;padding:12px 30px;min-height:56px;border-radius:16px}
+.sub{color:var(--soft)}
+.a0{background:var(--red);color:#fff}
+.a1{background:var(--ice);color:#fff}
+.a2{background:var(--gold);color:var(--dark)}
+.a3{background:var(--snow);color:var(--dark)}
+.l{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:12px;background:rgba(0,0,0,.18);font-family:Fredoka,sans-serif}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+.demo{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:20;background:var(--gold);color:var(--dark);font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px;white-space:nowrap}
+input.field{font:18px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;width:100%}
