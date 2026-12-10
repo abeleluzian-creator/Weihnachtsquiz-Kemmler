@@ -38,7 +38,7 @@ function askCode(err) {
 async function start() {
   msg('Einen Moment …', '', true);
   let g;
-  try { g = await be.getGame(gid); } catch (e) { console.error(e); return msg('Keine Verbindung', 'Bitte Seite neu laden.'); }
+  try { g = await be.getGame(gid); } catch (e) { console.error(e); if (e.code === 'invalid-argument') return askCode('Dieses Spiel gibt es nicht. Bitte Code prüfen.'); return msg('Keine Verbindung', 'Bitte Seite neu laden.'); }
   if (!g) return askCode('Dieses Spiel gibt es nicht. Bitte Code prüfen.');
   loadMine();
   try { me = await be.getPlayer(gid); } catch (e) { me = null; }
@@ -63,6 +63,7 @@ function askName(err) {
 
 function play() {
   $('me').textContent = me.name;
+  wake();
   if (off) off();
   off = be.watchGame(gid, g => { game = g; onGame(); }, e => { console.error(e); msg('Verbindung unterbrochen', 'Bitte Seite neu laden.'); });
 }
@@ -117,6 +118,8 @@ async function pick(q, i) {
     if (game.phase === 'question' && game.q === q) $('st').textContent = 'Antwort gespeichert. Warte auf die Auflösung …';
   } catch (e) {
     console.error(e);
+    // Vielleicht ist die Antwort doch angekommen (nur die Bestätigung fehlte)?
+    try { const got = await be.getMyAnswer(gid, q); if (got) { mine[q] = got.a; saveMine(); const st = $('st'); if (st && game.phase === 'question' && game.q === q) st.textContent = 'Antwort gespeichert. Warte auf die Auflösung …'; else { lastKey = ''; onGame(); } return; } } catch (e3) {}
     const late = game.phase !== 'question' || game.q !== q || String(e.code || e.message).includes('permission');
     if (late) { const st = $('st'); if (st) st.textContent = 'Zu spät – die Zeit war schon abgelaufen.'; }
     else { document.querySelectorAll('.choice').forEach(b => { b.disabled = false; b.classList.remove('sel'); }); $('st').textContent = 'Senden fehlgeschlagen. Bitte nochmal tippen.'; }
@@ -127,6 +130,7 @@ function reveal() {
   const c = game.cur, r = game.rev, q = game.q;
   if (!c || !r) return msg('Auflösung …', '', true);
   const mineA = mine[q], ok = mineA === r.c;
+  if (mineA === undefined && !reveal.checked[q]) { reveal.checked[q] = 1; be.getMyAnswer(gid, q).then(a => { if (a && mine[q] === undefined && game.q === q) { mine[q] = a.a; saveMine(); lastKey = ''; onGame(); } }).catch(() => {}); }
   const head = mineA === undefined ? '<div class="res no">Keine Antwort</div>' : ok ? '<div class="res ok">Richtig! +1</div>' : '<div class="res no">Leider falsch</div>';
   screen(`<div class="center">${head}
   <div class="sol a${r.c} full"><span class="l">${L[r.c]}</span><span>${esc(c.a[r.c])}</span></div>
@@ -134,6 +138,8 @@ function reveal() {
   <p class="sub" style="font-weight:800">${r.right || 0} von ${r.total || 0} richtig${r.fast ? ` · am schnellsten: ${esc(r.fast.n)} (${esc(r.fast.s)} s)` : ''}</p>
   <p class="fact">${esc(r.f || '')}</p>${stat()}</div>`);
 }
+
+reveal.checked = {};
 
 function board() {
   const r = myRank(), top = game.top || [], c = game.cur || {};

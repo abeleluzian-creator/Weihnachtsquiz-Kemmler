@@ -29,13 +29,14 @@ async function serverBackend() {
   let ws = null, uid = null, nextId = 1, nextSub = 1, retry = 0, okReady;
   let isReady = false, ready = new Promise(r => { okReady = r; });
   const calls = new Map(), subs = new Map();
+  let lastMsg = Date.now();
   const status = on => { document.documentElement.classList.toggle('offline', !on); };
   function connect() {
     {
       const resolve = () => okReady();
       ws = new WebSocket(url);
-      ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', key }));
       ws.onmessage = ev => {
+        lastMsg = Date.now();
         const m = JSON.parse(ev.data);
         if (m.t === 'hello') {
           uid = m.uid; retry = 0; status(true); isReady = true; resolve();
@@ -45,7 +46,9 @@ async function serverBackend() {
           if (m.ok) c.res(m.res); else { const e = new Error(m.msg || m.code); e.code = m.code; c.rej(e); }
         } else if (m.t === 'ev') { const s = subs.get(m.sid); if (s) s.cb(m.data); }
       };
+      ws.onopen = () => { lastMsg = Date.now(); ws.send(JSON.stringify({ t: 'hello', key })); };
       ws.onclose = () => {
+        ws.onclose = ws.onmessage = null;
         if (isReady) { isReady = false; ready = new Promise(r => { okReady = r; }); }
         status(false);
         for (const [, c] of calls) { const e = new Error('Verbindung unterbrochen'); e.code = 'unavailable'; c.rej(e); }
@@ -56,6 +59,10 @@ async function serverBackend() {
     }
     return ready;
   }
+  // Hängende Verbindung (z. B. nach gesperrtem Handy-Bildschirm): kein Lebenszeichen seit 45 s -> neu verbinden.
+  const stale = () => { if (ws && ws.readyState === 1 && Date.now() - lastMsg > 45000) { const old = ws, h = old.onclose; try { old.close(); } catch (e) {} if (h) h(); } };
+  setInterval(stale, 5000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') stale(); });
   await Promise.race([connect(), new Promise((_, rej) => setTimeout(() => rej(new Error('Server nicht erreichbar')), 60000))]);
   const call = async (op, ...args) => {
     while (!ws || ws.readyState !== 1) await ready.then(() => new Promise(r => setTimeout(r, 0)));

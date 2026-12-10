@@ -235,8 +235,10 @@ function showQr() {
 function startTimer() {
   stopTimer();
   tm.total = game.secs; tm.done = false;
+  // Startzeit vom Server; weicht die Uhr dieses Laptops stark ab, ab jetzt zählen.
+  const qs = game.qStart || Date.now(), t0 = Math.abs(Date.now() - qs) < tm.total * 1000 ? qs : Date.now();
   const tick = () => {
-    const el = Math.max(0, Date.now() - (game.qStart || Date.now()));
+    const el = Math.max(0, Date.now() - t0);
     const l = Math.max(0, Math.ceil(tm.total - el / 1000));
     if (l !== tm.left) { tm.left = l; drawTimer(); }
     if (l === 0 && !tm.done) { tm.done = true; stopTimer(); gong(); closeQuestion(); }

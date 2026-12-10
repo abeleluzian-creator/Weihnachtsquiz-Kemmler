@@ -142,6 +142,7 @@ wss.on('connection', ws => {
   });
 });
 // Tote Verbindungen erkennen
-setInterval(() => { for (const c of clients) { if (!c.alive) { c.ws.terminate(); clients.delete(c); continue; } c.alive = false; try { c.ws.ping(); } catch (e) {} } }, 25000).unref();
+// Zusätzlich ein Lebenszeichen auf Anwendungsebene, damit Handys hängende Verbindungen bemerken.
+setInterval(() => { for (const c of clients) { if (!c.alive) { c.ws.terminate(); clients.delete(c); continue; } c.alive = false; try { c.ws.ping(); if (c.ws.readyState === 1) c.ws.send('{"t":"hb"}'); } catch (e) {} } }, 20000).unref();
 
 server.listen(PORT, () => console.log('Weihnachtsquiz läuft auf Port ' + PORT));
